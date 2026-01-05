@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(pip install:*)",
+      "Bash(pip3 install:*)",
+      "Bash(python3 -m eval.run_one:*)",
+      "Bash(cat:*)",
+      "Bash(python3:*)",
+      "Bash(sort echo -e \"\\\\n=== Deliverables Check ===\" echo \"1. Suite runner:\")",
+      "Bash(ls:*)",
+      "Bash(__NEW_LINE__ echo -e \"\\\\n=== Deliverables Check ===\")",
+      "Bash(ls ui/*.py ui/*.yaml echo -e \"\\\\n4. Failure taxonomy:\")",
+      "Bash(__NEW_LINE__ echo \"\")",
+      "Bash(head -4 echo \"\" echo \"2. Summary files:\" ls runs/summary*)",
+      "Bash(head -3 echo \"\" echo \"3. UI files:\" ls ui/*.py ui/*.yaml echo \"\" echo \"4. Failure taxonomy:\" ls docs/failure_taxonomy.md eval/label_failures.py echo \"\" echo \"5. Results doc exists:\" head -15 docs/results.md)",
+      "Bash(find:*)",
+      "Bash(__NEW_LINE__ echo -e \"\\\\n=== Successful task \\(t04_anomaly\\) ===\")",
+      "Bash(xargs:*)"
+    ]
+  }
+}

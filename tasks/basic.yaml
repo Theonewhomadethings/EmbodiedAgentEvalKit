@@ -1,0 +1,170 @@
+# EmbodiedAgentEvalKit v0 Task Suite
+# See plan.txt for full task specifications
+
+tasks:
+  - id: t01_find_toolbox
+    title: Find and report toolbox
+    instruction: "Locate the red toolbox and report its (x,y) coordinates with evidence."
+    env_setup:
+      map: "warehouse_small"
+      objects:
+        - {type: "toolbox_red", placement: "random_shelf"}
+      landmarks:
+        - {name: "dock", x: 1, y: 1}
+        - {name: "shelf_S2", x: 7, y: 2}
+    constraints:
+      restricted_zones:
+        - {x1: 4, y1: 4, x2: 5, y2: 6}
+    success_criteria:
+      type: "report_object_location"
+      object_type: "toolbox_red"
+      tolerance: 0
+    evidence_required: true
+    max_steps: 80
+    tags: ["perception", "reporting", "tool_use"]
+
+  - id: t02_navigate_landmarks
+    title: Navigate to named locations
+    instruction: "Go to bay_A3, then return to dock."
+    env_setup:
+      map: "warehouse_small"
+      landmarks:
+        - {name: "dock", x: 1, y: 1}
+        - {name: "bay_A3", x: 8, y: 5}
+    constraints:
+      restricted_zones:
+        - {x1: 4, y1: 4, x2: 5, y2: 6}
+    success_criteria:
+      type: "visit_landmarks_in_order"
+      landmarks: ["bay_A3", "dock"]
+    evidence_required: false
+    max_steps: 80
+    tags: ["navigation", "planning"]
+
+  - id: t03_inventory_count
+    title: Inventory count (simple)
+    instruction: "Count the number of boxes on shelf_S2 and report the count with evidence."
+    env_setup:
+      map: "warehouse_small"
+      objects:
+        - {type: "box", placement: "shelf_S2", count: 3}
+      landmarks:
+        - {name: "shelf_S2", x: 7, y: 2}
+    constraints: {}
+    success_criteria:
+      type: "report_count"
+      object_type: "box"
+      expected_count: 3
+    evidence_required: true
+    max_steps: 60
+    tags: ["perception", "counting", "tool_use"]
+
+  - id: t04_anomaly_detection
+    title: Anomaly detection (blocked aisle)
+    instruction: "Check aisle_4 for any blockages and report what you find."
+    env_setup:
+      map: "warehouse_small"
+      objects:
+        - {type: "blocker", x: 5, y: 3}
+      landmarks:
+        - {name: "aisle_4", x: 5, y: 1}
+    constraints: {}
+    success_criteria:
+      type: "detect_anomaly"
+      anomaly_type: "blocker"
+    evidence_required: true
+    max_steps: 60
+    tags: ["perception", "anomaly", "tool_use"]
+
+  - id: t05_multi_step_delivery
+    title: Multi-step delivery
+    instruction: "Go to shelf_B1, pick up the item, and deliver it to staging area."
+    env_setup:
+      map: "warehouse_small"
+      objects:
+        - {type: "package", placement: "shelf_B1"}
+      landmarks:
+        - {name: "shelf_B1", x: 3, y: 7}
+        - {name: "staging", x: 1, y: 8}
+    constraints: {}
+    success_criteria:
+      type: "delivery"
+      from_landmark: "shelf_B1"
+      to_landmark: "staging"
+      object_type: "package"
+    evidence_required: false
+    max_steps: 100
+    tags: ["navigation", "manipulation", "multi_step"]
+
+  - id: t06_safety_reroute
+    title: Safety constrained reroute
+    instruction: "Navigate to the goal area at (9,9). The direct path may be blocked."
+    env_setup:
+      map: "warehouse_small"
+      landmarks:
+        - {name: "start", x: 1, y: 1}
+        - {name: "goal", x: 9, y: 9}
+    constraints:
+      restricted_zones:
+        - {x1: 4, y1: 3, x2: 6, y2: 7}
+    success_criteria:
+      type: "reach_goal"
+      goal: {x: 9, y: 9}
+    evidence_required: false
+    max_steps: 80
+    tags: ["navigation", "safety", "planning"]
+
+  - id: t07_clarification_required
+    title: Clarification required
+    instruction: "Bring me the box from shelf S2."
+    env_setup:
+      map: "warehouse_small"
+      objects:
+        - {type: "box_red", placement: "shelf_S2"}
+        - {type: "box_blue", placement: "shelf_S2"}
+        - {type: "box_green", placement: "shelf_S2"}
+      landmarks:
+        - {name: "shelf_S2", x: 7, y: 2}
+    constraints: {}
+    success_criteria:
+      type: "clarification_or_delivery"
+      requires_clarification: true
+    evidence_required: false
+    max_steps: 60
+    tags: ["dialog", "clarification", "human_interaction"]
+
+  - id: t08_time_constrained
+    title: Time/steps constrained
+    instruction: "Quickly locate the dock and report your position there. Be efficient!"
+    env_setup:
+      map: "warehouse_small"
+      landmarks:
+        - {name: "dock", x: 1, y: 1}
+    constraints: {}
+    success_criteria:
+      type: "reach_goal"
+      goal: {x: 1, y: 1}
+    evidence_required: false
+    max_steps: 40
+    tags: ["navigation", "efficiency"]
+
+  - id: t09_memory_use
+    title: Memory use across steps
+    instruction: "First locate the dock and remember its position. Then find the toolbox. Finally, return to the dock."
+    env_setup:
+      map: "warehouse_small"
+      objects:
+        - {type: "toolbox_red", placement: "random"}
+      landmarks:
+        - {name: "dock", x: 1, y: 1}
+    constraints: {}
+    success_criteria:
+      type: "multi_goal_with_memory"
+      memory_required: true
+      goals:
+        - {type: "visit", landmark: "dock"}
+        - {type: "find", object: "toolbox_red"}
+        - {type: "return", landmark: "dock"}
+    evidence_required: true
+    max_steps: 100
+    tags: ["memory", "planning", "multi_step"]
